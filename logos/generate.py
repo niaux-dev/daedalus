@@ -10,7 +10,7 @@ THEMES = {
     'dark': ('#F1F3F5', '#AAB4BE', '#FF891C', '#101318'),
     'blueprint': ('#EDF5FF', '#86B9E5', '#FF891C', '#071B40'),
 }
-NAMES = {'Daedalus':'platform / builder', 'Ariadne':'tracing & provenance', 'Metis':'knowledge & counsel', 'Lynceus':'extraction & resolution', 'Perdix':'generation', 'Talos':'agents & automation', 'Theseus':'execution & runs', 'Polyidus':'results & previews', 'Rhadamanthys':'review & sign-off'}
+NAMES = {'Daedalus':'platform / builder', 'Ariadne':'tracing & provenance', 'Metis':'knowledge & counsel', 'Mneme':'data & records', 'Lynceus':'extraction & resolution', 'Perdix':'generation', 'Talos':'agents & automation', 'Theseus':'execution & runs', 'Polyidus':'results & previews', 'Rhadamanthys':'review & sign-off'}
 
 def path(d, c='ink', w=2.6, fill='none', extra=''):
     return f'<path d="{d}" stroke="{c}" stroke-width="{w}" fill="{fill}" {extra}/>'
@@ -26,6 +26,9 @@ def ticks(r=46):
     return ''.join(path(f'M {xy(point(r-5,a))} L {xy(point(r+5,a))}',w=2.2) for a in (0,90,180,270))
 def arrow(x,y): return path(f'M {x-6} {y-6} L {x} {y} L {x-6} {y+6}','accent',2.8)
 
+def rect(x,y,w,h,r,c='ink',sw=2.8):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" stroke="{c}" stroke-width="{sw}" fill="none"/>'
+
 def mark(name):
     if name=='Daedalus':
         return circle(60,60,46)+ticks()+arc(32,-48,292,'muted',2.3)+arc(24,20,72,'accent',6)+path('M 26 92 C 39 65 78 66 89 24','accent',2.8)+''.join(dot(x,y,4) for x,y in [(44,73),(59,65),(75,51)])
@@ -36,6 +39,9 @@ def mark(name):
         pts=[(34,70),(48,35),(70,58),(87,38),(86,80),(52,89)]
         edges=[(0,1),(1,2),(2,4),(4,5),(5,0)]
         return circle(60,60,46)+''.join(path(f'M {xy(pts[a])} L {xy(pts[b])}','muted',2) for a,b in edges)+path('M 34 70 L 70 58 L 87 38','accent',2.8)+''.join(circle(x,y,4.8,'accent' if i in (0,2,3) else 'ink',2.3,'paper') for i,(x,y) in enumerate(pts))
+    if name=='Mneme':
+        # Stacked record cards (schema records) in a ring; the orange check is recorded acceptance.
+        return circle(60,60,46,'ink',3.0)+ticks()+path('M 47 30 H 87 Q 90 30 90 33 V 69','muted',2.6)+path('M 39 38 H 79 Q 82 38 82 41 V 77','ink',2.8)+rect(30,46,44,39,3)+path('M 39 55 H 64 M 39 62 H 51','muted',2.4)+path('M 42 70 L 49 77 L 65 65','accent',3.6)
     if name=='Lynceus':
         return path('M 12 15 V 101 H 112 M 8 22 L 12 15 L 16 22 M 105 97 L 112 101 L 105 105',w=2.2)+circle(62,48,29,'muted',2)+path('M 62 13 V 25 M 62 71 V 83 M 27 48 H 39 M 85 48 H 97','muted',1.8)+path('M 21 94 C 42 94 45 66 53 48 C 59 28 65 28 71 48 C 80 68 82 94 104 94',w=2.5)+''.join(dot(x,y,3.5) for x,y in [(48,62),(54,45),(62,34),(70,45),(76,62)])
     if name=='Perdix':
@@ -63,13 +69,14 @@ def lockup(n):
 def main():
     for theme in THEMES:
         folder=ROOT/theme; folder.mkdir(exist_ok=True)
-        board='<rect width="1080" height="820" fill="paper"/>'+text('DAEDALUS — logo suite',540,38,31,2)+text('technical blueprint identity system',540,62,13,2,'muted')
+        cols=5; rows=-(-len(NAMES)//cols); W=cols*360; H=80+rows*244+8
+        board=f'<rect width="{W}" height="{H}" fill="paper"/>'+text('DAEDALUS — logo suite',W//2,38,31,2)+text('technical blueprint identity system',W//2,62,13,2,'muted')
         for i,n in enumerate(NAMES):
             slug=n.lower()
             (folder/f'{slug}-icon.svg').write_text(svg(mark(n),120,120,theme))
             (folder/f'{slug}-logo.svg').write_text(svg(lockup(n),360,244,theme))
-            board+=f'<g transform="translate({i%3*360} {80+i//3*244})">{lockup(n)}</g>'
-        for x in (360,720): board+=path(f'M {x} 80 V 812','muted',.5)
-        for y in (324,568): board+=path(f'M 12 {y} H 1068','muted',.5)
-        (folder/'suite.svg').write_text(svg(board,1080,820,theme))
+            board+=f'<g transform="translate({i%cols*360} {80+i//cols*244})">{lockup(n)}</g>'
+        for c in range(1,cols): board+=path(f'M {c*360} 80 V {H-8}','muted',.5)
+        for r in range(1,rows): board+=path(f'M 12 {80+r*244} H {W-12}','muted',.5)
+        (folder/'suite.svg').write_text(svg(board,W,H,theme))
 if __name__=='__main__': main()
