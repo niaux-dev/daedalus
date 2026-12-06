@@ -33,8 +33,10 @@ def mark(name):
     if name=='Daedalus':
         return circle(60,60,46)+ticks()+arc(32,-48,292,'muted',2.3)+arc(24,20,72,'accent',6)+path('M 26 92 C 39 65 78 66 89 24','accent',2.8)+''.join(dot(x,y,4) for x,y in [(44,73),(59,65),(75,51)])
     if name=='Ariadne':
-        # A continuous thread passes through three staggered ring openings.
-        return arc(44,12,348)+arc(31,-75,235)+arc(18,18,250)+circle(60,60,5)+path('M 60 49 L 60 35 L 48 35 A 28 28 0 0 0 35 73 L 25 78 A 39 39 0 0 0 60 99 L 60 89 A 29 29 0 0 0 87 70 L 87 60 L 115 60','accent',2.8)+arrow(115,60)
+        # The thread leaves the centre through the inner ring's gap (top), runs between the rings
+        # to the middle ring's gap (lower left), and around to the outer ring's gap (right).
+        p1,p2,p3=point(25,150),point(38,150),point(38,0)
+        return arc(44,12,348)+arc(31,170,490)+arc(18,290,610)+circle(60,60,5)+path(f'M 60 49 L 60 35 A 25 25 0 0 0 {xy(p1)} L {xy(p2)} A 38 38 0 0 0 {xy(p3)} L 115 60','accent',2.8)+arrow(115,60)
     if name=='Metis':
         pts=[(34,70),(48,35),(70,58),(87,38),(86,80),(52,89)]
         edges=[(0,1),(1,2),(2,4),(4,5),(5,0)]
